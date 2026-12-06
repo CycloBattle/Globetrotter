@@ -320,8 +320,28 @@
         </select>
       </div>
       <div class="field">
+        <label for="f-couleur">Couleur / Contenant</label>
+        <input type="text" id="f-couleur" placeholder="ex. Verre fumé, Boîte verte">
+      </div>
+      <div class="field">
         <label for="f-contenance">Contenance</label>
-        <input type="text" id="f-contenance" placeholder="33cl">
+        <select id="f-contenance">
+          <option value="25cl">25cl</option>
+          <option value="33cl" selected>33cl</option>
+          <option value="37.5cl">37.5cl</option>
+          <option value="44cl">44cl</option>
+          <option value="50cl">50cl</option>
+          <option value="66cl">66cl</option>
+          <option value="75cl">75cl</option>
+          <option value="1L">1L</option>
+          <option value="1.5L">1.5L</option>
+          <option value="autre">Autre (préciser)</option>
+        </select>
+        <input type="text" id="f-contenance-autre" placeholder="ex. 20cl" style="display:none;margin-top:8px;">
+      </div>
+      <div class="field">
+        <label for="f-degre">Degré d'alcool (%)</label>
+        <input type="number" id="f-degre" min="0" max="20" step="0.1" placeholder="6.2">
       </div>
       <div class="field">
         <label for="f-brasserie">Brasserie</label>
@@ -333,26 +353,31 @@
       </div>
       <div class="field">
         <label for="f-pays">Pays</label>
-        <input type="text" id="f-pays" placeholder="France">
+        <select id="f-pays"></select>
+        <input type="text" id="f-pays-autre" placeholder="Nom du pays" style="display:none;margin-top:8px;">
       </div>
       <div class="field">
-        <label for="f-note">Note (sur 5)</label>
-        <input type="number" id="f-note" min="0" max="5" step="0.5" placeholder="4.5">
+        <label for="f-note">Note (sur 10)</label>
+        <input type="number" id="f-note" min="0" max="10" step="0.5" placeholder="8.5">
+      </div>
+      <div class="field">
+        <label for="f-region">Région (optionnel)</label>
+        <input type="text" id="f-region" placeholder="ex. 59 Nord">
       </div>
       <div class="field span-2">
         <label for="f-description">Description</label>
         <textarea id="f-description" placeholder="Houblonnée, notes d'agrumes..."></textarea>
       </div>
       <div class="field span-2">
-        <label for="f-adresse">Adresse de la brasserie (optionnel, positionne la carte automatiquement)</label>
+        <label for="f-adresse">Ville / adresse de la brasserie (optionnel, affichée dans la fiche détail)</label>
         <input type="text" id="f-adresse" placeholder="12 Rue de la Brasserie, Lyon, France">
       </div>
       <div class="field">
-        <label for="f-latitude">Latitude du pays (optionnel)</label>
+        <label for="f-latitude">Latitude précise de la brasserie (optionnel)</label>
         <input type="text" id="f-latitude" placeholder="46.2276">
       </div>
       <div class="field">
-        <label for="f-longitude">Longitude du pays (optionnel)</label>
+        <label for="f-longitude">Longitude précise de la brasserie (optionnel)</label>
         <input type="text" id="f-longitude" placeholder="2.2137">
       </div>
       <div class="field">
@@ -408,6 +433,59 @@
   loadSettings();
 
   document.getElementById("f-date").valueAsDate = new Date();
+
+  const COUNTRIES = [
+    "Afghanistan","Afrique du Sud","Albanie","Algérie","Allemagne","Andorre","Angola",
+    "Arabie saoudite","Argentine","Arménie","Australie","Autriche","Azerbaïdjan",
+    "Bahamas","Bahreïn","Bangladesh","Barbade","Belgique","Belize","Bénin","Bhoutan",
+    "Biélorussie","Birmanie","Bolivie","Bosnie-Herzégovine","Botswana","Brésil",
+    "Brunei","Bulgarie","Burkina Faso","Burundi","Cambodge","Cameroun","Canada",
+    "Cap-Vert","Chili","Chine","Chypre","Colombie","Comores","Congo","Corée du Nord",
+    "Corée du Sud","Costa Rica","Côte d'Ivoire","Croatie","Cuba","Danemark","Djibouti",
+    "Dominique","Égypte","Émirats arabes unis","Équateur","Érythrée","Espagne",
+    "Estonie","Eswatini","États-Unis","Éthiopie","Fidji","Finlande","France","Gabon",
+    "Gambie","Géorgie","Ghana","Grèce","Grenade","Guatemala","Guinée","Guinée équatoriale",
+    "Guinée-Bissau","Guyana","Haïti","Honduras","Hongrie","Inde","Indonésie","Irak",
+    "Iran","Irlande","Islande","Israël","Italie","Jamaïque","Japon","Jordanie",
+    "Kazakhstan","Kenya","Kirghizistan","Kiribati","Kosovo","Koweït","Laos","Lesotho",
+    "Lettonie","Liban","Liberia","Libye","Liechtenstein","Lituanie","Luxembourg",
+    "Macédoine du Nord","Madagascar","Malaisie","Malawi","Maldives","Mali","Malte",
+    "Maroc","Marshall","Maurice","Mauritanie","Mexique","Micronésie","Moldavie",
+    "Monaco","Mongolie","Monténégro","Mozambique","Namibie","Nauru","Népal",
+    "Nicaragua","Niger","Nigeria","Norvège","Nouvelle-Zélande","Oman","Ouganda",
+    "Ouzbékistan","Pakistan","Palaos","Palestine","Panama","Papouasie-Nouvelle-Guinée",
+    "Paraguay","Pays-Bas","Pérou","Philippines","Pologne","Portugal","Qatar",
+    "République centrafricaine","République démocratique du Congo","République dominicaine",
+    "République tchèque","Roumanie","Royaume-Uni","Russie","Rwanda","Saint-Christophe-et-Niévès",
+    "Saint-Marin","Saint-Vincent-et-les-Grenadines","Sainte-Lucie","Salomon","Salvador",
+    "Samoa","São Tomé-et-Principe","Sénégal","Serbie","Seychelles","Sierra Leone",
+    "Singapour","Slovaquie","Slovénie","Somalie","Soudan","Soudan du Sud","Sri Lanka",
+    "Suède","Suisse","Suriname","Syrie","Tadjikistan","Tanzanie","Tchad","Thaïlande",
+    "Timor oriental","Togo","Tonga","Trinité-et-Tobago","Tunisie","Turkménistan",
+    "Turquie","Tuvalu","Ukraine","Uruguay","Vanuatu","Vatican","Venezuela","Vietnam",
+    "Yémen","Zambie","Zimbabwe",
+  ];
+
+  const paysSelect = document.getElementById("f-pays");
+  paysSelect.innerHTML =
+    COUNTRIES.map((c) => '<option value="' + c + '">' + c + '</option>').join("") +
+    '<option value="autre">Autre (préciser)</option>';
+  paysSelect.value = "France";
+
+  const paysAutre = document.getElementById("f-pays-autre");
+  paysSelect.addEventListener("change", () => {
+    paysAutre.style.display = paysSelect.value === "autre" ? "block" : "none";
+  });
+
+  const contenanceSelect = document.getElementById("f-contenance");
+  const contenanceAutre = document.getElementById("f-contenance-autre");
+  contenanceSelect.addEventListener("change", () => {
+    contenanceAutre.style.display = contenanceSelect.value === "autre" ? "block" : "none";
+  });
+
+  function selectedOrCustom(selectEl, customEl) {
+    return selectEl.value === "autre" ? customEl.value.trim() : selectEl.value;
+  }
 
   const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("file-input");
@@ -559,24 +637,31 @@
 
       setStatus("Ajout de la ligne dans le Google Sheet...");
 
+      /* Important : ces clés doivent correspondre EXACTEMENT (lettre pour
+         lettre) aux en-têtes de colonnes de ton Google Sheet, car le script
+         Apps Script fait une correspondance stricte, sans tolérance
+         d'accents ou de casse (contrairement au site qui, lui, est
+         tolérant). Si tu renommes une colonne dans le Sheet, renomme la
+         clé correspondante ici. */
       const row = {
         ID: String(Date.now()),
-        Nom: nom,
+        BIERES: nom,
         Type: document.getElementById("f-type").value,
-        Contenance: document.getElementById("f-contenance").value.trim(),
-        Brasserie: document.getElementById("f-brasserie").value.trim(),
+        COULEUR: document.getElementById("f-couleur").value.trim(),
+        CONTENANCES: selectedOrCustom(contenanceSelect, contenanceAutre),
+        BRASSERIE: document.getElementById("f-brasserie").value.trim(),
         Style: document.getElementById("f-style").value.trim(),
-        Pays: document.getElementById("f-pays").value.trim(),
-        Latitude: document.getElementById("f-latitude").value.trim(),
-        Longitude: document.getElementById("f-longitude").value.trim(),
-        Note: document.getElementById("f-note").value.trim(),
-        Description: document.getElementById("f-description").value.trim(),
-        ImageURL: imagePath,
-        DateAjout: document.getElementById("f-date").value,
+        PAYS: selectedOrCustom(paysSelect, paysAutre),
+        REGIONS: document.getElementById("f-region").value.trim(),
+        NOTES: document.getElementById("f-note").value.trim(),
+        "DEGRÉS D'ALCOOL": document.getElementById("f-degre").value.trim(),
+        "SPÉCIFICITÉS DE LA BIÈRE": document.getElementById("f-description").value.trim(),
+        "IMAGES (URL)": imagePath,
+        Date: document.getElementById("f-date").value,
         IllustrationFemme: document.getElementById("f-illustration").checked ? "Oui" : "Non",
-        AdresseBrasserie: document.getElementById("f-adresse").value.trim(),
-        LatitudeBrasserie: "",
-        LongitudeBrasserie: "",
+        VILLE: document.getElementById("f-adresse").value.trim(),
+        LatitudeBrasserie: document.getElementById("f-latitude").value.trim(),
+        LongitudeBrasserie: document.getElementById("f-longitude").value.trim(),
       };
 
       await appendRowToSheet(row);
